@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sophia & Jeffery Wedding d20 Roller</title>
+  <style>
+    :root {
+      --bg1: #17122b;
+      --bg2: #2f1d52;
+      --gold: #f6d365;
+      --cream: #fff7df;
+      --green: #82e6a5;
+      --shadow: rgba(0,0,0,0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top, rgba(246,211,101,0.18), transparent 35%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--cream);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(720px, 100%);
+      padding: 36px 28px;
+      border: 2px solid rgba(246,211,101,0.55);
+      border-radius: 28px;
+      background: rgba(255,255,255,0.08);
+      box-shadow: 0 28px 80px var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .names {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 5vw, 3rem);
+      color: var(--cream);
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 6vw, 4.2rem);
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      margin: 0 0 28px;
+      font-size: clamp(1rem, 3vw, 1.35rem);
+      opacity: 0.9;
+    }
+
+    .die-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 24px 0;
+    }
+
+    .die {
+      width: clamp(150px, 42vw, 230px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #fff4bf, #c58f2c);
+      color: #24172f;
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      font-size: clamp(4rem, 18vw, 8rem);
+      font-weight: 900;
+      text-shadow: 0 2px 0 rgba(255,255,255,0.45);
+      box-shadow: 0 20px 45px var(--shadow);
+      transition: transform 0.3s ease;
+    }
+
+    .rolling {
+      animation: shake 0.65s ease-in-out;
+    }
+
+    @keyframes shake {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-10deg) scale(1.06); }
+      40% { transform: rotate(11deg) scale(0.98); }
+      60% { transform: rotate(-8deg) scale(1.05); }
+      80% { transform: rotate(7deg) scale(1); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 16px 30px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #24172f;
+      background: var(--gold);
+      box-shadow: 0 10px 24px var(--shadow);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .result {
+      min-height: 120px;
+      margin-top: 26px;
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      line-height: 1.35;
+    }
+
+    .nat20, .ordinary {
+      display: none;
+      font-size: clamp(2rem, 7vw, 4.5rem);
+      font-weight: 900;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .nat20 {
+      color: var(--green);
+    }
+
+    .ordinary {
+      color: var(--gold);
+    }
+
+    .flavor, .proof-text {
+      display: none;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .show {
+      display: block;
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .small {
+      margin-top: 24px;
+      font-size: 0.85rem;
+      opacity: 0.65;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="names">Sophia &amp; Jeffery</div>
+    <h1>Roll for Marriage</h1>
+    <p class="subtitle">One d20. One destiny. No pressure.</p>
+
+    <div class="die-wrap">
+      <div id="die" class="die">?</div>
+    </div>
+
+    <button onclick="rollDie()">Roll d20</button>
+
+    <section class="result" aria-live="polite">
+      <div id="ordinary" class="ordinary">Looks legit.</div>
+      <div id="proofText" class="proof-text">
+        A perfectly normal roll. Clearly, fate is unbiased.
+      </div>
+
+      <div id="nat20" class="nat20">Natural 20!</div>
+      <div id="flavor" class="flavor">
+        Critical Success. Lifetime partner acquired.<br />
+        +10 to happiness. Advantage on all future saving throws.<br />
+        Home base unlocked.
+      </div>
+    </section>
+
+    <div class="small">For ceremonial wedding use only.</div>
+  </main>
+
+  <script>
+    let rollCount = 0;
+
+    function rollDie() {
+      const die = document.getElementById("die");
+      const nat20 = document.getElementById("nat20");
+      const flavor = document.getElementById("flavor");
+      const ordinary = document.getElementById("ordinary");
+      const proofText = document.getElementById("proofText");
+
+      nat20.classList.remove("show");
+      flavor.classList.remove("show");
+      ordinary.classList.remove("show");
+      proofText.classList.remove("show");
+
+      die.classList.add("rolling");
+
+      rollCount++;
+
+      // First roll is intentionally not 20 so you can "prove" it works.
+      // Change this number if you want your proof roll to be different.
+      const finalRoll = rollCount === 1 ? 11 : 20;
+
+      let fakeRolls = [3, 12, 7, 18, 5, 14, finalRoll];
+      let i = 0;
+
+      const interval = setInterval(() => {
+        die.textContent = fakeRolls[i];
+        i++;
+
+        if (i >= fakeRolls.length) {
+          clearInterval(interval);
+          die.textContent = finalRoll;
+          die.classList.remove("rolling");
+
+          if (finalRoll === 20) {
+            nat20.classList.add("show");
+            flavor.classList.add("show");
+          } else {
+            ordinary.classList.add("show");
+            proofText.classList.add("show");
+          }
+        }
+      }, 95);
+    }
+  </script>
+</body>
+</html>
